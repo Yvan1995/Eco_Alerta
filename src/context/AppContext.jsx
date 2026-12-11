@@ -266,10 +266,32 @@ export const AppProvider = ({ children }) => {
     setActiveTab('map');
   };
 
+  const startReportAnalysis = (reportId) => {
+    setReports((prev) =>
+      prev.map((rep) => {
+        if (rep.id === reportId && rep.status === 'Pendente') {
+          return {
+            ...rep,
+            status: 'Em análise',
+            statusColor: 'tertiary'
+          };
+        }
+        return rep;
+      })
+    );
+
+    setUser((prev) => ({
+      ...prev,
+      ecoPoints: prev.ecoPoints + 10
+    }));
+
+    showToast('🔍 Análise iniciada! Status atualizado para Em análise (+10 Pontos Eco).');
+  };
+
   const resolveReport = (reportId) => {
     setReports((prev) =>
       prev.map((rep) => {
-        if (rep.id === reportId) {
+        if (rep.id === reportId && rep.status !== 'Limpo') {
           return {
             ...rep,
             status: 'Limpo',
@@ -331,6 +353,7 @@ export const AppProvider = ({ children }) => {
         login,
         logout,
         addReport,
+        startReportAnalysis,
         resolveReport,
         toggleReportLike
       }}

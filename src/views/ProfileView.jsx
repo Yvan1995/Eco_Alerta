@@ -3,13 +3,14 @@ import { useApp } from '../context/AppContext';
 
 export const ProfileView = () => {
   const { user, reports, setSelectedReport, logout, setActiveTab } = useApp();
-  const [reportTab, setReportTab] = useState('all'); // 'all' | 'pending' | 'resolved'
+  const [reportTab, setReportTab] = useState('all'); // 'all' | 'pending' | 'in_progress' | 'resolved'
 
   // Filter user reports
   const userReports = reports.filter((r) => r.isUserReport);
 
   const filteredUserReports = userReports.filter((r) => {
     if (reportTab === 'pending') return r.status === 'Pendente';
+    if (reportTab === 'in_progress') return r.status === 'Em análise';
     if (reportTab === 'resolved') return r.status === 'Limpo';
     return true;
   });
@@ -143,6 +144,16 @@ export const ProfileView = () => {
                 Pendentes
               </button>
               <button
+                onClick={() => setReportTab('in_progress')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  reportTab === 'in_progress'
+                    ? 'bg-surface-container-lowest dark:bg-on-surface text-tertiary shadow-sm'
+                    : 'text-on-surface-variant hover:text-tertiary'
+                }`}
+              >
+                Em Análise
+              </button>
+              <button
                 onClick={() => setReportTab('resolved')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                   reportTab === 'resolved'
@@ -214,7 +225,7 @@ export const ProfileView = () => {
                             ? 'bg-primary-container text-on-primary-container'
                             : report.status === 'Pendente'
                             ? 'bg-secondary-container text-white'
-                            : 'bg-surface-variant text-on-surface'
+                            : 'bg-tertiary text-on-tertiary'
                         }`}>
                           <span className="material-symbols-outlined text-[11px] fill-icon">
                             {isResolved ? 'check_circle' : report.status === 'Pendente' ? 'pending' : 'manage_search'}

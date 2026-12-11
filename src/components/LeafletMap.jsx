@@ -138,7 +138,7 @@ export const LeafletMap = ({ reports, onSelectReport }) => {
                         ? 'bg-primary-container text-on-primary-container'
                         : report.status === 'Pendente'
                           ? 'bg-[#fff0e6] text-secondary border border-secondary/20'
-                          : 'bg-surface-variant text-on-surface'
+                          : 'bg-tertiary text-on-tertiary'
                       }`}>
                       {report.status}
                     </span>

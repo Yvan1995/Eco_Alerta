@@ -37,6 +37,7 @@ export const MapView = () => {
   });
 
   const pendingCount = reports.filter(r => r.status === 'Pendente').length;
+  const inProgressCount = reports.filter(r => r.status === 'Em análise').length;
   const resolvedCount = reports.filter(r => r.status === 'Limpo').length;
 
   return (
@@ -107,6 +108,9 @@ export const MapView = () => {
             }`}
           >
             <span>Em Análise</span>
+            <span className="text-[10px] bg-black/10 px-1.5 py-0.2 rounded-full font-bold">
+              {inProgressCount}
+            </span>
           </button>
 
           <button
@@ -166,7 +170,7 @@ export const MapView = () => {
                             ? 'bg-primary-container text-on-primary-container'
                             : report.status === 'Pendente'
                             ? 'bg-secondary-container text-white animate-pulse-glow'
-                            : 'bg-surface-variant text-on-surface'
+                            : 'bg-tertiary text-on-tertiary'
                         }`}>
                           {report.status}
                         </span>

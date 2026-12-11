@@ -2,14 +2,27 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export const ReportDetailModal = () => {
-  const { selectedReport, setSelectedReport, resolveReport, toggleReportLike } = useApp();
+  const {
+    reports,
+    selectedReport,
+    setSelectedReport,
+    startReportAnalysis,
+    resolveReport,
+    toggleReportLike
+  } = useApp();
 
   if (!selectedReport) return null;
 
-  const isResolved = selectedReport.status === 'Limpo';
+  const currentReport = reports.find((r) => r.id === selectedReport.id) || selectedReport;
+  const isResolved = currentReport.status === 'Limpo';
+  const isInAnalysis = currentReport.status === 'Em análise';
+
+  const handleStartAnalysis = () => {
+    startReportAnalysis(currentReport.id);
+  };
 
   const handleResolve = () => {
-    resolveReport(selectedReport.id);
+    resolveReport(currentReport.id);
     setSelectedReport(null);
   };
 
@@ -27,8 +40,8 @@ export const ReportDetailModal = () => {
           {/* Photo */}
           <div className="relative h-60 w-full bg-surface-container-high overflow-hidden">
             <img
-              src={selectedReport.imageUrl}
-              alt={selectedReport.title}
+              src={currentReport.imageUrl}
+              alt={currentReport.title}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30"></div>
@@ -46,23 +59,25 @@ export const ReportDetailModal = () => {
               <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-sm ${
                 isResolved
                   ? 'bg-primary-container text-on-primary-container'
-                  : 'bg-secondary-container text-white animate-pulse-glow'
+                  : isInAnalysis
+                    ? 'bg-tertiary text-on-tertiary'
+                    : 'bg-secondary-container text-white animate-pulse-glow'
               }`}>
-                {selectedReport.status}
+                {currentReport.status}
               </span>
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-container-lowest/90 text-on-surface backdrop-blur-md">
-                {selectedReport.categoryLabel}
+                {currentReport.categoryLabel}
               </span>
             </div>
 
             {/* Title over Image */}
             <div className="absolute bottom-3 left-4 right-4 text-white">
               <h3 className="text-xl font-bold leading-tight drop-shadow-md">
-                {selectedReport.title}
+                {currentReport.title}
               </h3>
               <p className="text-xs text-slate-200 flex items-center gap-1 mt-1 drop-shadow">
                 <span className="material-symbols-outlined text-[16px]">location_on</span>
-                {selectedReport.address}
+                {currentReport.address}
               </p>
             </div>
           </div>
@@ -80,7 +95,7 @@ export const ReportDetailModal = () => {
               <div className="absolute top-4 left-6 right-6 h-1 bg-outline-variant/30 -z-0">
                 <div 
                   className={`h-full bg-primary transition-all duration-500 ${
-                    isResolved ? 'w-full' : selectedReport.status === 'Em análise' ? 'w-1/2' : 'w-1/6'
+                    isResolved ? 'w-full' : isInAnalysis ? 'w-1/2' : 'w-1/6'
                   }`}
                 ></div>
               </div>
@@ -95,8 +110,8 @@ export const ReportDetailModal = () => {
 
               {/* Step 2: Em Análise */}
               <div className="flex flex-col items-center gap-1 z-10">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-sm ${
-                  isResolved || selectedReport.status === 'Em análise'
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-sm transition-colors ${
+                  isResolved || isInAnalysis
                     ? 'bg-primary text-on-primary'
                     : 'bg-surface-container-high text-on-surface-variant'
                 }`}>
@@ -125,7 +140,7 @@ export const ReportDetailModal = () => {
               Descrição do Relato
             </h4>
             <p className="text-sm text-on-surface dark:text-inverse-on-surface leading-relaxed bg-surface-container-lowest dark:bg-inverse-surface p-3.5 rounded-2xl border border-outline-variant/30">
-              {selectedReport.description}
+              {currentReport.description}
             </p>
           </div>
 
@@ -133,32 +148,37 @@ export const ReportDetailModal = () => {
           <div className="flex items-center justify-between p-3 rounded-2xl bg-surface-container-low dark:bg-inverse-surface/60 border border-outline-variant/20">
             <div className="flex items-center gap-3">
               <img
-                src={selectedReport.authorAvatar}
-                alt={selectedReport.author}
+                src={currentReport.authorAvatar}
+                alt={currentReport.author}
                 className="w-10 h-10 rounded-full object-cover ring-2 ring-primary/30"
               />
               <div>
                 <p className="text-xs font-bold text-on-surface dark:text-inverse-on-surface">
-                  {selectedReport.author}
+                  {currentReport.author}
                 </p>
                 <p className="text-[11px] text-on-surface-variant">
-                  Enviado {selectedReport.createdAt}
+                  Enviado {currentReport.createdAt}
                 </p>
               </div>
             </div>
 
             <button
-              onClick={() => toggleReportLike(selectedReport.id)}
+              onClick={() => toggleReportLike(currentReport.id)}
               className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/40 text-xs font-semibold text-primary hover:bg-primary/10 active:scale-95 transition-all"
             >
               <span className="material-symbols-outlined text-[16px] fill-icon">thumb_up</span>
-              {selectedReport.likes || 0}
+              {currentReport.likes || 0}
             </button>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col gap-2 pt-2 border-t border-outline-variant/20">
-            {!isResolved ? (
+            {isResolved ? (
+              <div className="w-full py-3 px-4 rounded-xl bg-primary-container/20 text-primary-container dark:text-primary-fixed text-sm font-bold flex items-center justify-center gap-2">
+                <span className="material-symbols-outlined fill-icon text-xl">verified</span>
+                Foco Totalmente Resolvido
+              </div>
+            ) : isInAnalysis ? (
               <button
                 onClick={handleResolve}
                 className="w-full py-3.5 px-4 rounded-xl bg-primary text-on-primary font-bold text-sm flex items-center justify-center gap-2 hover:bg-surface-tint active:scale-[0.98] shadow-md transition-all"
@@ -167,10 +187,13 @@ export const ReportDetailModal = () => {
                 Confirmar Limpeza (+25 Pontos Eco)
               </button>
             ) : (
-              <div className="w-full py-3 px-4 rounded-xl bg-primary-container/20 text-primary-container dark:text-primary-fixed text-sm font-bold flex items-center justify-center gap-2">
-                <span className="material-symbols-outlined fill-icon text-xl">verified</span>
-                Foco Totalmente Resolvido
-              </div>
+              <button
+                onClick={handleStartAnalysis}
+                className="w-full py-3.5 px-4 rounded-xl bg-tertiary text-on-tertiary font-bold text-sm flex items-center justify-center gap-2 hover:bg-tertiary/90 active:scale-[0.98] shadow-md transition-all"
+              >
+                <span className="material-symbols-outlined fill-icon text-xl">manage_search</span>
+                Iniciar Análise / Vistoria (+10 Pontos Eco)
+              </button>
             )}
 
             <button
