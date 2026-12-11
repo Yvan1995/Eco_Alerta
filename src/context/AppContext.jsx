@@ -120,18 +120,30 @@ const INITIAL_USER = {
 
 export const AppProvider = ({ children }) => {
   const [reports, setReports] = useState(() => {
-    const saved = localStorage.getItem('eco_reports');
-    return saved ? JSON.parse(saved) : INITIAL_REPORTS;
+    try {
+      const saved = localStorage.getItem('eco_reports');
+      return saved ? JSON.parse(saved) : INITIAL_REPORTS;
+    } catch {
+      return INITIAL_REPORTS;
+    }
   });
 
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('eco_user');
-    return saved ? JSON.parse(saved) : INITIAL_USER;
+    try {
+      const saved = localStorage.getItem('eco_user');
+      return saved ? JSON.parse(saved) : INITIAL_USER;
+    } catch {
+      return INITIAL_USER;
+    }
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    const saved = localStorage.getItem('eco_auth');
-    return saved !== null ? JSON.parse(saved) : true;
+    try {
+      const saved = localStorage.getItem('eco_auth');
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
   });
 
   const [activeTab, setActiveTab] = useState('map'); // 'map' | 'report' | 'profile' | 'login'
@@ -145,15 +157,27 @@ export const AppProvider = ({ children }) => {
 
   // Save to localStorage
   useEffect(() => {
-    localStorage.setItem('eco_reports', JSON.stringify(reports));
+    try {
+      localStorage.setItem('eco_reports', JSON.stringify(reports));
+    } catch {
+      // Ignore storage quota errors in demo mode
+    }
   }, [reports]);
 
   useEffect(() => {
-    localStorage.setItem('eco_user', JSON.stringify(user));
+    try {
+      localStorage.setItem('eco_user', JSON.stringify(user));
+    } catch {
+      // Ignore storage quota errors in demo mode
+    }
   }, [user]);
 
   useEffect(() => {
-    localStorage.setItem('eco_auth', JSON.stringify(isAuthenticated));
+    try {
+      localStorage.setItem('eco_auth', JSON.stringify(isAuthenticated));
+    } catch {
+      // Ignore storage quota errors in demo mode
+    }
   }, [isAuthenticated]);
 
   // Handle Dark mode class
@@ -225,13 +249,19 @@ export const AppProvider = ({ children }) => {
     });
 
     // Fire celebratory confetti!
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ['#006c49', '#10b981', '#4edea3', '#fd761a']
-    });
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#006c49', '#10b981', '#4edea3', '#fd761a']
+      });
+    } catch {
+      // Ignore confetti errors
+    }
 
+    setFilterStatus('all');
+    setSearchQuery('');
     showToast('🎉 Denúncia registrada! Você ganhou +50 Pontos Eco!');
     setActiveTab('map');
   };

@@ -18,7 +18,7 @@ export const TopAppBar = () => {
       {/* Brand / Logo */}
       <div 
         onClick={() => setActiveTab('map')}
-        className="flex items-center gap-2 cursor-pointer select-none group"
+        className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
       >
         <div className="w-10 h-10 rounded-xl bg-primary-container/20 dark:bg-primary-container/30 flex items-center justify-center text-primary dark:text-primary-fixed-dim transition-transform group-hover:scale-105">
           <span className="material-symbols-outlined text-2xl fill-icon">eco</span>
@@ -35,7 +35,7 @@ export const TopAppBar = () => {
 
       {/* Desktop Search Bar (Hidden on Mobile) */}
       {activeTab === 'map' && (
-        <div className="hidden md:flex items-center flex-1 max-w-md mx-6 relative">
+        <div className="hidden md:flex items-center flex-1 max-w-md mx-4 lg:mx-6 min-w-0 relative">
           <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 text-xl">
             search
           </span>
@@ -58,7 +58,19 @@ export const TopAppBar = () => {
       )}
 
       {/* Action Buttons & Profile */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Desktop Create Report Button */}
+        <button
+          onClick={() => setActiveTab('report')}
+          className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all active:scale-95 ${
+            activeTab === 'report'
+              ? 'bg-primary-container text-on-primary-container ring-2 ring-primary/30'
+              : 'bg-primary text-on-primary hover:bg-surface-tint shadow-[0_4px_12px_rgba(0,108,73,0.25)]'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[18px] fill-icon">add_a_photo</span>
+          <span>Nova Denúncia</span>
+        </button>
         {/* Dark Mode Toggle */}
         <button
           onClick={() => setDarkMode(!darkMode)}
