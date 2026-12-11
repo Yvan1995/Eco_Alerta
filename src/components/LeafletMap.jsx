@@ -63,6 +63,13 @@ export const LeafletMap = ({ reports, onSelectReport }) => {
   const { searchQuery } = useApp();
   const defaultCenter = [-23.5615, -46.6560]; // São Paulo Center (Paulista Ave)
   const mapRef = useRef(null);
+  const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
+  const tileUrl = cartoApiKey
+    ? `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoApiKey}`
+    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const tileAttribution = cartoApiKey
+    ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
   // Filter reports if search query is present
   const filteredReports = reports.filter((rep) => {
@@ -100,10 +107,10 @@ export const LeafletMap = ({ reports, onSelectReport }) => {
         className="w-full h-full"
         ref={mapRef}
       >
-        {/* CartoDB Positron: Ultra-clean, light minimalist map style that matches the Google Stitch aesthetic */}
+        {/* Uses OpenStreetMap by default (no API key needed) or CARTO Voyager when VITE_CARTO_API_KEY is set */}
         <TileLayer
-          attribution='&copy; <a href="https://carto.com/">CARTO</a> | &copy; OpenStreetMap'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          attribution={tileAttribution}
+          url={tileUrl}
           maxZoom={19}
         />
 
